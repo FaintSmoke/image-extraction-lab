@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Image Extraction Lab | FlipGear Studios</title>
+  <style>
+    :root { --ink:#10141f; --muted:#596474; --muted-2:#7d8794; --line:#dbe3ea; --line-strong:#bfd3dc; --panel:#fff; --panel-soft:#f4fcfe; --accent:#007d93; --accent-strong:#005f72; --background:#f8fafb; --warm:#ffb444; --shadow:0 18px 45px rgba(12,25,37,.08); }
+    * { box-sizing:border-box; }
+    html,body { overflow-x:hidden; }
+    body { margin:0; min-height:100vh; background:linear-gradient(90deg,rgba(0,125,147,.045) 1px,transparent 1px),linear-gradient(180deg,rgba(0,125,147,.04) 1px,transparent 1px),var(--background); background-size:42px 42px; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:inherit; text-decoration:none; }
+    button,input,select { font:inherit; }
+    button,.upload-button { align-items:center; background:#fff; border:1px solid var(--line); border-radius:8px; color:var(--ink); cursor:pointer; display:inline-flex; font-weight:700; min-height:42px; padding:0 14px; }
+    button:hover,.upload-button:hover { border-color:var(--accent); }
+    button:disabled { cursor:not-allowed; opacity:.45; }
+    .site-header { align-items:center; background:rgba(255,255,255,.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--line); display:grid; gap:24px; grid-template-columns:auto 1fr auto; min-height:72px; padding:0 40px; position:sticky; top:0; z-index:20; }
+    .brand,.main-nav,.header-actions { align-items:center; display:flex; }
+    .brand { gap:12px; font-size:23px; font-weight:800; }
+    .brand-logo { background:#060b12; border:1px solid #182434; border-radius:6px; box-shadow:0 8px 18px rgba(12,25,37,.16); height:48px; object-fit:cover; object-position:center; width:48px; }
+    .main-nav { gap:34px; justify-content:center; }
+    .main-nav a,.header-actions a { color:#202838; font-size:14px; font-weight:750; }
+    .main-nav a:hover,.header-actions a:hover { color:var(--accent); }
+    .header-actions { gap:16px; justify-content:flex-end; }
+    .app-shell { min-height:calc(100vh - 72px); padding:24px 40px 34px; }
+    .workspace { display:flex; flex-direction:column; gap:18px; margin:0 auto; max-width:1540px; }
+    .tool-home-link { color:var(--accent-strong); display:inline-flex; font-size:.86rem; font-weight:850; margin-bottom:10px; }
+    .tool-home-link:hover { text-decoration:underline; }
+    .topbar,.tray-header,.control-strip { align-items:center; display:flex; gap:14px; justify-content:space-between; }
+    .topbar h1,.tray-header h2 { font-size:clamp(1.35rem,2vw,2.2rem); line-height:1.05; margin:4px 0 0; max-width:100%; }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:0; margin:0; text-transform:uppercase; }
+    .upload-button { background:var(--accent); color:#fff; flex:0 0 auto; }
+    .upload-button input { display:none; }
+    .app-switcher { background:rgba(255,255,255,.82); border:1px solid var(--line); border-radius:8px; display:flex; flex-wrap:wrap; gap:8px; padding:8px; }
+    .app-switcher a { align-items:center; border:1px solid transparent; border-radius:6px; color:#354052; display:inline-flex; font-size:13px; font-weight:850; min-height:34px; padding:0 11px; }
+    .app-switcher a:hover,.app-switcher a.is-active { background:#e8f7f9; border-color:#b9dce5; color:var(--accent-strong); }
+    .tool-grid { display:grid; gap:18px; grid-template-columns:minmax(0,1fr) 360px; }
+    .canvas-panel,.tray-panel,.more-panel { background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:8px; box-shadow:0 14px 38px rgba(15,29,42,.055); min-width:0; padding:14px; }
+    .image-stage { align-items:center; aspect-ratio:16/10; background:linear-gradient(45deg,#e8eef2 25%,transparent 25%),linear-gradient(-45deg,#e8eef2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e8eef2 75%),linear-gradient(-45deg,transparent 75%,#e8eef2 75%); background-color:#f8fbfc; background-position:0 0,0 10px,10px -10px,-10px 0; background-size:20px 20px; border:1px solid var(--line); border-radius:8px; display:flex; justify-content:center; overflow:hidden; position:relative; touch-action:none; user-select:none; }
+    .image-stage.is-loaded { cursor:crosshair; }
+    .image-stage img { height:100%; object-fit:contain; pointer-events:none; width:100%; }
+    .selection-box { background:rgba(0,125,147,.16); border:2px solid var(--accent); box-shadow:0 0 0 1px rgba(255,255,255,.95),0 10px 30px rgba(0,0,0,.18); position:absolute; }
+    .empty-state { align-items:center; color:var(--muted); display:flex; flex-direction:column; gap:8px; text-align:center; }
+    .empty-state strong { color:var(--ink); font-size:clamp(1.2rem,2vw,2rem); }
+    .control-strip { flex-wrap:wrap; justify-content:flex-start; margin-top:14px; }
+    .check-control,.format-control { align-items:center; background:#fff; border:1px solid var(--line); border-radius:8px; display:inline-flex; gap:8px; min-height:42px; padding:0 12px; }
+    .check-control input { accent-color:var(--accent); height:17px; width:17px; }
+    .format-control select { border:0; color:var(--accent-strong); font-weight:800; outline:0; }
+    .primary-action { background:var(--accent); color:#fff; }
+    .status-line { color:var(--muted); margin:12px 2px 0; }
+    .tray-panel { display:flex; flex-direction:column; max-height:calc(100vh - 146px); }
+    .tray-header { border-bottom:1px solid var(--line); padding-bottom:12px; }
+    .extract-list { display:flex; flex:1; flex-direction:column; gap:12px; margin-top:12px; overflow:auto; padding-right:4px; }
+    .extract-card { background:#fff; border:1px solid var(--line); border-radius:8px; display:grid; gap:10px; grid-template-columns:92px minmax(0,1fr); padding:10px; }
+    .preview-tile { align-items:center; background:linear-gradient(45deg,#eee 25%,transparent 25%),linear-gradient(-45deg,#eee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eee 75%),linear-gradient(-45deg,transparent 75%,#eee 75%); background-color:#fff; background-position:0 0,0 8px,8px -8px,-8px 0; background-size:16px 16px; border:1px solid #e2ddd6; border-radius:6px; display:flex; height:92px; justify-content:center; }
+    .preview-tile img { max-height:86px; max-width:86px; object-fit:contain; }
+    .extract-meta { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .extract-meta strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .extract-meta span,.tray-empty { color:var(--muted); }
+    .card-actions { display:flex; gap:8px; grid-column:1/-1; }
+    .card-actions button { flex:1; justify-content:center; }
+    .tray-empty { align-items:center; border:1px dashed var(--line); border-radius:8px; display:flex; min-height:160px; padding:20px; text-align:center; }
+    .more-panel { display:grid; gap:10px; margin-top:14px; }
+    .more-panel h2 { font-size:17px; margin:0; }
+    .more-links { display:flex; flex-wrap:wrap; gap:8px; }
+    .more-links a { background:#fff; border:1px solid var(--line); border-radius:6px; color:#354052; font-size:13px; font-weight:850; min-height:34px; padding:8px 10px; }
+    .more-links a:hover { border-color:var(--accent); color:var(--accent-strong); }
+    @media (max-width:1280px) { .tool-grid { grid-template-columns:minmax(0,1fr) 340px; } }
+    @media (max-width:980px) { .tool-grid { grid-template-columns:1fr; } .tray-panel { max-height:none; } .site-header { grid-template-columns:1fr auto; padding:0 20px; } .main-nav { display:none; } .app-shell { padding-left:20px; padding-right:20px; } }
+    @media (max-width:620px) { .site-header,.app-shell,.workspace,.topbar,.topbar > div,.tool-grid,.canvas-panel,.tray-panel,.more-panel { max-width:100%; min-width:0; } .app-shell { padding:14px; } .topbar { align-items:stretch; flex-direction:column; } .topbar h1 { display:block; font-size:1.42rem; line-height:1.12; max-width:330px; white-space:normal; } .upload-button,.primary-action { justify-content:center; width:100%; } .app-switcher { display:grid; grid-template-columns:1fr; } .app-switcher a { justify-content:center; min-width:0; text-align:center; white-space:normal; width:100%; } .control-strip > * { flex:1 1 100%; justify-content:center; } .check-control,.format-control { width:100%; } .image-stage { aspect-ratio:1/1; } .empty-state { max-width:260px; padding:16px; } .empty-state span,.empty-state strong { display:block; max-width:100%; white-space:normal; } .empty-state strong { font-size:1.04rem; line-height:1.22; } .brand { font-size:18px; } .brand-logo { height:42px; width:42px; } .header-actions a:not(:first-child) { display:none; } }
+  </style>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1966373073418570"
+     crossorigin="anonymous"></script>
+  </head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../../index.html">
+      <img class="brand-logo" src="../../assets/flipgear-logo.png" alt="" aria-hidden="true" />
+      <span>FlipGear Studios</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="../../tools/index.html">Tools</a>
+      <a href="../../web-games/index.html">Web Games</a>
+        <a href="../../chaos-twins/index.html">Game Dev</a><a href="../../blog/index.html">Blog</a>
+      <a href="../../index.html#projects">Projects</a>
+      <a href="../../index.html#build-notes">Build Notes</a>
+      <a href="../../index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a href="../../tools/index.html">All Tools</a>
+      <a href="../../index.html">Home</a>
+    </div>
+  </header>
+  <main class="app-shell">
+    <section class="workspace">
+      <div class="topbar">
+        <div>
+          <a class="tool-home-link" href="../../index.html">&larr; Back to FlipGear Studios</a>
+          <p class="eyebrow">Image Extraction Lab</p>
+          <h1>Click-drag crops from one source image.</h1>
+        </div>
+        <label class="upload-button">Upload image <input id="upload" accept="image/*" type="file" /></label>
+      </div>
+      <nav class="app-switcher" aria-label="Jump to other FlipGear areas">
+        <a class="is-active" href="./index.html">Image Extraction Lab</a>
+        <a href="../../tools/website-image-extractor/index.html">Website Image Extractor</a>
+        <a href="../../tools/background-remover/index.html">Background Remover</a>
+        <a href="../../tools/png-to-svg-converter/index.html">PNG to SVG</a>
+        <a href="../../tools/image-text-studio/index.html">Image Text Studio</a>
+        <a href="../../tools/index.html">Tool Directory</a>
+        <a href="../../games/critter-corner/index.html">Critter Corner</a>
+        <a href="../../games/beyond-the-kings-road/index.html">Beyond the Kings Road</a>
+        <a href="../../games/help-desk-95/index.html">Help Desk 95</a>
+      </nav>
+      <div class="tool-grid">
+        <div>
+          <section class="canvas-panel">
+            <div class="image-stage" id="stage">
+              <div class="empty-state" id="empty"><span>Drop in the image sheet</span><strong>Upload, drag around a fixture, extract.</strong></div>
+            </div>
+            <div class="control-strip">
+              <label class="check-control"><input id="padding" checked type="checkbox" /> Auto padding</label>
+              <label class="check-control"><input id="removeBg" checked type="checkbox" /> Auto remove background</label>
+              <label class="format-control">Format <select id="format"><option value="image/png" data-ext="png">PNG</option><option value="image/webp" data-ext="webp">WebP</option><option value="image/jpeg" data-ext="jpg">JPG</option></select></label>
+              <button class="primary-action" id="extract" disabled type="button">Extract selection</button>
+            </div>
+            <p class="status-line" id="status">Upload an image sheet to start.</p>
+          </section>
+          <section class="more-panel" aria-labelledby="more-tools-title">
+            <h2 id="more-tools-title">Move around the studio</h2>
+            <div class="more-links">
+              <a href="../../tools/index.html">All tools</a>
+              <a href="../../chaos-twins/index.html">Chaos Twins Studio</a>
+              <a href="../../games/critter-corner/index.html">Critter Corner</a>
+              <a href="../../games/burnt-toast/index.html">Burnt Toast</a>
+            </div>
+          </section>
+        </div>
+        <aside class="tray-panel">
+          <div class="tray-header">
+            <div><p class="eyebrow">Output tray</p><h2><span id="count">0</span> extracted</h2></div>
+            <button id="downloadZip" disabled type="button">Download zip</button>
+          </div>
+          <div class="extract-list" id="list"><div class="tray-empty">Your cropped lights will appear here with individual download buttons.</div></div>
+        </aside>
+        </div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const stage = $("stage"), upload = $("upload"), extractButton = $("extract"), list = $("list"), statusLine = $("status");
+    let sourceUrl = "", sourceName = "extract", sourceSize = { width: 0, height: 0 }, selection = null, draft = null, dragStart = null, sourceImage = null, extracts = [];
+    const formats = { "image/png": "png", "image/webp": "webp", "image/jpeg": "jpg" };
+
+    const fileToDataUrl = (file) => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(file); });
+    const loadImage = (src) => new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
+    const canvasToDataUrl = (canvas, mimeType) => new Promise((resolve) => { if (mimeType === "image/png") return resolve(canvas.toDataURL("image/png")); canvas.toBlob((blob) => { if (!blob) return resolve(canvas.toDataURL("image/png")); const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.readAsDataURL(blob); }, mimeType, .92); });
+    const dataUrlToBytes = (dataUrl) => { const binary = atob((dataUrl.split(",")[1] || "")); const bytes = new Uint8Array(binary.length); for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i); return bytes; };
+    const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+    const crc32 = (bytes) => { let crc = 0xffffffff; for (const byte of bytes) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8); return (crc ^ 0xffffffff) >>> 0; };
+    const enc = new TextEncoder();
+    const u16 = (a, v) => a.push(v & 255, (v >>> 8) & 255);
+    const u32 = (a, v) => a.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255);
+
+    function makeZip(files) {
+      const chunks = [], central = []; let offset = 0;
+      for (const file of files) {
+        const name = enc.encode(file.name), sum = crc32(file.bytes), local = [];
+        u32(local, 0x04034b50); u16(local, 20); u16(local, 0); u16(local, 0); u16(local, 0); u16(local, 0); u32(local, sum); u32(local, file.bytes.length); u32(local, file.bytes.length); u16(local, name.length); u16(local, 0);
+        const localRecord = new Uint8Array(local.length + name.length + file.bytes.length);
+        localRecord.set(local); localRecord.set(name, local.length); localRecord.set(file.bytes, local.length + name.length); chunks.push(localRecord);
+        const c = []; u32(c, 0x02014b50); u16(c, 20); u16(c, 20); u16(c, 0); u16(c, 0); u16(c, 0); u16(c, 0); u32(c, sum); u32(c, file.bytes.length); u32(c, file.bytes.length); u16(c, name.length); u16(c, 0); u16(c, 0); u16(c, 0); u16(c, 0); u32(c, 0); u32(c, offset);
+        const centralRecord = new Uint8Array(c.length + name.length); centralRecord.set(c); centralRecord.set(name, c.length); central.push(centralRecord);
+        offset += localRecord.length;
+      }
+      const centralSize = central.reduce((s, x) => s + x.length, 0), end = [];
+      u32(end, 0x06054b50); u16(end, 0); u16(end, 0); u16(end, files.length); u16(end, files.length); u32(end, centralSize); u32(end, offset); u16(end, 0);
+      return new Blob([...chunks, ...central, new Uint8Array(end)], { type: "application/zip" });
+    }
+
+    function downloadBlob(blob, name) { const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url); }
+    function distance(r1, g1, b1, r2, g2, b2) { return Math.hypot(r1 - r2, g1 - g2, b1 - b2); }
+    function imageBox() { if (!sourceSize.width || !sourceSize.height) return null; const imageRatio = sourceSize.width / sourceSize.height, stageRatio = stage.clientWidth / stage.clientHeight; const width = stageRatio > imageRatio ? stage.clientHeight * imageRatio : stage.clientWidth, height = stageRatio > imageRatio ? stage.clientHeight : stage.clientWidth / imageRatio; return { left: (stage.clientWidth - width) / 2, top: (stage.clientHeight - height) / 2, width, height, scaleX: sourceSize.width / width, scaleY: sourceSize.height / height }; }
+    function pointFromEvent(event) { const b = stage.getBoundingClientRect(), box = imageBox(); const x = Math.min(Math.max(box.left, event.clientX - b.left), box.left + box.width), y = Math.min(Math.max(box.top, event.clientY - b.top), box.top + box.height); return { x, y }; }
+    function renderSelection(box) { document.querySelector(".selection-box")?.remove(); if (!box) return; const div = document.createElement("div"); div.className = "selection-box"; Object.assign(div.style, { left: box.x + "px", top: box.y + "px", width: box.width + "px", height: box.height + "px" }); stage.appendChild(div); }
+    function setStatus(text) { statusLine.textContent = text; }
+
+    upload.addEventListener("change", async (event) => {
+      const file = event.target.files && event.target.files[0]; if (!file) return;
+      sourceUrl = await fileToDataUrl(file); sourceName = file.name.replace(/\.[^.]+$/, "") || "extract"; sourceImage = await loadImage(sourceUrl); sourceSize = { width: sourceImage.naturalWidth, height: sourceImage.naturalHeight };
+      stage.innerHTML = ""; const image = document.createElement("img"); image.alt = "Uploaded source sheet"; image.draggable = false; image.src = sourceUrl; stage.appendChild(image); stage.classList.add("is-loaded");
+      selection = null; draft = null; extracts = []; renderTray(); extractButton.disabled = true; setStatus("Drag around one light, then press Extract selection.");
+    });
+
+    stage.addEventListener("pointerdown", (event) => { if (!sourceUrl) return; const p = pointFromEvent(event); stage.setPointerCapture(event.pointerId); dragStart = p; draft = { x: p.x, y: p.y, width: 0, height: 0 }; renderSelection(draft); });
+    stage.addEventListener("pointermove", (event) => { if (!dragStart) return; const p = pointFromEvent(event); draft = { x: Math.min(dragStart.x, p.x), y: Math.min(dragStart.y, p.y), width: Math.abs(p.x - dragStart.x), height: Math.abs(p.y - dragStart.y) }; renderSelection(draft); });
+    stage.addEventListener("pointerup", (event) => { if (!dragStart || !draft) return; stage.releasePointerCapture(event.pointerId); dragStart = null; if (draft.width < 8 || draft.height < 8) { selection = null; draft = null; extractButton.disabled = true; renderSelection(null); setStatus("Selection cleared. Drag around an item to extract it."); return; } selection = draft; draft = null; extractButton.disabled = false; setStatus("Selection ready. Extract it or adjust by dragging again."); });
+
+    extractButton.addEventListener("click", async () => {
+      if (!selection || !sourceImage) return;
+      const box = imageBox();
+      const padX = $("padding").checked ? Math.round(selection.width * box.scaleX * .08) : 0, padY = $("padding").checked ? Math.round(selection.height * box.scaleY * .08) : 0;
+      const cropX = Math.max(0, Math.round((selection.x - box.left) * box.scaleX) - padX), cropY = Math.max(0, Math.round((selection.y - box.top) * box.scaleY) - padY);
+      const cropRight = Math.min(sourceSize.width, Math.round((selection.x + selection.width - box.left) * box.scaleX) + padX), cropBottom = Math.min(sourceSize.height, Math.round((selection.y + selection.height - box.top) * box.scaleY) + padY);
+      const w = Math.max(1, cropRight - cropX), h = Math.max(1, cropBottom - cropY), canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(sourceImage, cropX, cropY, w, h, 0, 0, w, h);
+      if ($("removeBg").checked) {
+        const data = ctx.getImageData(0, 0, w, h), p = data.data, indexes = [0, (w - 1) * 4, w * (h - 1) * 4, (w * h - 1) * 4];
+        const bg = indexes.reduce((s, i) => ({ r: s.r + p[i], g: s.g + p[i + 1], b: s.b + p[i + 2] }), { r: 0, g: 0, b: 0 });
+        bg.r /= 4; bg.g /= 4; bg.b /= 4;
+        for (let i = 0; i < p.length; i += 4) { const d = distance(p[i], p[i + 1], p[i + 2], bg.r, bg.g, bg.b); if (d < 52) p[i + 3] = 0; else if (d < 92) p[i + 3] = Math.min(255, Math.round((d - 52) * 6.4)); }
+        ctx.putImageData(data, 0, 0);
+      }
+      const mime = $("format").value;
+      let outCanvas = canvas;
+      if (mime === "image/jpeg") { outCanvas = document.createElement("canvas"); outCanvas.width = w; outCanvas.height = h; const c = outCanvas.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.drawImage(canvas, 0, 0); }
+      const dataUrl = await canvasToDataUrl(outCanvas, mime), number = String(extracts.length + 1).padStart(2, "0");
+      extracts.push({ id: crypto.randomUUID(), name: `${sourceName}-${number}`, width: w, height: h, dataUrl, mime });
+      renderTray(); setStatus("Extracted. Drag another area or download the results.");
+    });
+
+    function renderTray() {
+      $("count").textContent = String(extracts.length); $("downloadZip").disabled = extracts.length === 0;
+      if (!extracts.length) { list.innerHTML = '<div class="tray-empty">Your cropped lights will appear here with individual download buttons.</div>'; return; }
+      list.innerHTML = "";
+      for (const item of extracts) {
+        const card = document.createElement("article"); card.className = "extract-card";
+        card.innerHTML = `<div class="preview-tile"><img alt="${item.name}" src="${item.dataUrl}"></div><div class="extract-meta"><strong>${item.name}</strong><span>${item.width} x ${item.height}</span></div><div class="card-actions"><button type="button">Download</button><button type="button">Remove</button></div>`;
+        card.querySelectorAll("button")[0].addEventListener("click", () => downloadBlob(new Blob([dataUrlToBytes(item.dataUrl)], { type: item.mime }), `${item.name}.${formats[item.mime] || "png"}`));
+        card.querySelectorAll("button")[1].addEventListener("click", () => { extracts = extracts.filter(x => x.id !== item.id); renderTray(); });
+        list.appendChild(card);
+      }
+    }
+    $("downloadZip").addEventListener("click", () => downloadBlob(makeZip(extracts.map(x => ({ name: `${x.name}.${formats[x.mime] || "png"}`, bytes: dataUrlToBytes(x.dataUrl) }))), `${sourceName || "image-extracts"}.zip`));
+  </script>
+</body>
+</html>
